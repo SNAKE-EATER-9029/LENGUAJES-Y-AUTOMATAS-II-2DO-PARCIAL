@@ -60,8 +60,28 @@ int es_identificador(char *token) {
 }
 
 /*
+   ¿Qué entra?    -> char *token (Cadena extraída de la línea de código)
+   ¿Qué hace?     -> Comprueba si el token es un operador o delimitador de un solo carácter.
+   ¿Qué retorna?  -> int (1 si es operador/delimitador válido, 0 si no lo es)
+*/
+int es_operador(char *token) {
+    if (strlen(token) != 1) {
+        return 0;
+    }
+    const char simbolos[] = {'=', '+', '-', '*', '/', ';', '(', ')', '{', '}'};
+    int total = 10;
+
+    for (int i = 0; i < total; i++) {
+        if (token[0] == simbolos[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/*
    ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo)
-   ¿Qué hace?     -> Divide la línea en tokens y los clasifica en palabras reservadas, números, identificadores o errores léxicos.
+   ¿Qué hace?     -> Divide la línea en tokens y los clasifica en palabras reservadas, números, identificadores, operadores o errores léxicos.
    ¿Qué retorna?  -> void (No retorna ningún valor)
 */
 void separar_tokens(char *linea) {
@@ -73,8 +93,10 @@ void separar_tokens(char *linea) {
             printf("Numero: %s\n", token);
         } else if (es_identificador(token)) {
             printf("Identificador: %s\n", token);
+        } else if (es_operador(token)) {
+            printf("Operador/Delimitador: %s\n", token);
         } else {
-            printf("Simbolo o token no reconocido: %s\n", token);
+            printf("Error lexico / token no reconocido: %s\n", token);
         }
         token = strtok(NULL, " \t\n\r");
     }
@@ -94,10 +116,6 @@ int main() {
     while (fgets(buffer, sizeof(buffer), f)) {
         separar_tokens(buffer);
     }
-
-    fclose(f);
-    return 0;
-}
 
     fclose(f);
     return 0;
