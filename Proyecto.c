@@ -80,23 +80,29 @@ int es_operador(char *token) {
 }
 
 /*
-   ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo)
-   ¿Qué hace?     -> Divide la línea en tokens y los clasifica en palabras reservadas, números, identificadores, operadores o errores léxicos.
+   ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo), int num_linea (Número de línea actual),
+                     int *c_res, int *c_num, int *c_id, int *c_op, int *c_err (Contadores por categoría)
+   ¿Qué hace?     -> Divide la línea en tokens, muestra su clasificación con número de línea y actualiza los contadores.
    ¿Qué retorna?  -> void (No retorna ningún valor)
 */
-void separar_tokens(char *linea) {
+void separar_tokens(char *linea, int num_linea, int *c_res, int *c_num, int *c_id, int *c_op, int *c_err) {
     char *token = strtok(linea, " \t\n\r");
     while (token != NULL) {
         if (es_reservada(token)) {
-            printf("Palabra reservada: %s\n", token);
+            printf("[Linea %d] Palabra reservada: %s\n", num_linea, token);
+            (*c_res)++;
         } else if (es_numero(token)) {
-            printf("Numero: %s\n", token);
+            printf("[Linea %d] Numero: %s\n", num_linea, token);
+            (*c_num)++;
         } else if (es_identificador(token)) {
-            printf("Identificador: %s\n", token);
+            printf("[Linea %d] Identificador: %s\n", num_linea, token);
+            (*c_id)++;
         } else if (es_operador(token)) {
-            printf("Operador/Delimitador: %s\n", token);
+            printf("[Linea %d] Operador/Delimitador: %s\n", num_linea, token);
+            (*c_op)++;
         } else {
-            printf("Error lexico / token no reconocido: %s\n", token);
+            printf("[Linea %d] Error lexico / token no reconocido: %s\n", num_linea, token);
+            (*c_err)++;
         }
         token = strtok(NULL, " \t\n\r");
     }
@@ -104,19 +110,33 @@ void separar_tokens(char *linea) {
 
 /*
    ¿Qué entra?    -> void (Ningún parámetro inicial)
-   ¿Qué hace?     -> Abre el archivo codigo.txt y manda cada línea a la función separar_tokens.
+   ¿Qué hace?     -> Abre codigo.txt, procesa línea por línea llevando contadores y muestra un resumen final.
    ¿Qué retorna?  -> int (0 al terminar con éxito, 1 si hay error de apertura)
 */
 int main() {
     FILE *f = fopen("codigo.txt", "r");
     char buffer[100];
+    int num_linea = 0;
+    int c_res = 0, c_num = 0, c_id = 0, c_op = 0, c_err = 0;
 
-    if (!f) return 1;
+    if (!f) {
+        printf("Error al abrir codigo.txt\n");
+        return 1;
+    }
 
     while (fgets(buffer, sizeof(buffer), f)) {
-        separar_tokens(buffer);
+        num_linea++;
+        separar_tokens(buffer, num_linea, &c_res, &c_num, &c_id, &c_op, &c_err);
     }
 
     fclose(f);
+
+    printf("\n--- Resumen del analisis lexico ---\n");
+    printf("Palabras reservadas: %d\n", c_res);
+    printf("Numeros: %d\n", c_num);
+    printf("Identificadores: %d\n", c_id);
+    printf("Operadores/Delimitadores: %d\n", c_op);
+    printf("Errores lexicos: %d\n", c_err);
+
     return 0;
 }
