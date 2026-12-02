@@ -68,8 +68,8 @@ int es_operador(char *token) {
     if (strlen(token) != 1) {
         return 0;
     }
-    const char simbolos[] = {'=', '+', '-', '*', '/', ';', '(', ')', '{', '}'};
-    int total = 10;
+    const char simbolos[] = {'=', '+', '-', '*', '/', ';', '(', ')', '{', '}', '<', '>'};
+    int total = 12;
 
     for (int i = 0; i < total; i++) {
         if (token[0] == simbolos[i]) {
@@ -82,10 +82,15 @@ int es_operador(char *token) {
 /*
    ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo), int num_linea (Número de línea actual),
                      int *c_res, int *c_num, int *c_id, int *c_op, int *c_err (Contadores por categoría)
-   ¿Qué hace?     -> Divide la línea en tokens, muestra su clasificación con número de línea y actualiza los contadores.
+   ¿Qué hace?     -> Ignora comentarios '//', divide la línea en tokens, muestra su clasificación y actualiza contadores.
    ¿Qué retorna?  -> void (No retorna ningún valor)
 */
 void separar_tokens(char *linea, int num_linea, int *c_res, int *c_num, int *c_id, int *c_op, int *c_err) {
+    char *comentario = strstr(linea, "//");
+    if (comentario != NULL) {
+        *comentario = '\0';
+    }
+
     char *token = strtok(linea, " \t\n\r");
     while (token != NULL) {
         if (es_reservada(token)) {
@@ -109,18 +114,19 @@ void separar_tokens(char *linea, int num_linea, int *c_res, int *c_num, int *c_i
 }
 
 /*
-   ¿Qué entra?    -> void (Ningún parámetro inicial)
-   ¿Qué hace?     -> Abre codigo.txt, procesa línea por línea llevando contadores y muestra un resumen final.
+   ¿Qué entra?    -> int argc (Cantidad de argumentos), char *argv[] (Arreglo de argumentos de línea de comandos)
+   ¿Qué hace?     -> Abre el archivo indicado o codigo.txt por defecto, procesa las líneas y muestra el resumen.
    ¿Qué retorna?  -> int (0 al terminar con éxito, 1 si hay error de apertura)
 */
-int main() {
-    FILE *f = fopen("codigo.txt", "r");
-    char buffer[100];
+int main(int argc, char *argv[]) {
+    const char *archivo = (argc > 1) ? argv[1] : "codigo.txt";
+    FILE *f = fopen(archivo, "r");
+    char buffer[256];
     int num_linea = 0;
     int c_res = 0, c_num = 0, c_id = 0, c_op = 0, c_err = 0;
 
     if (!f) {
-        printf("Error al abrir codigo.txt\n");
+        printf("Error al abrir %s\n", archivo);
         return 1;
     }
 
@@ -131,7 +137,7 @@ int main() {
 
     fclose(f);
 
-    printf("\n--- Resumen del analisis lexico ---\n");
+    printf("\n--- Resumen del analisis lexico (%s) ---\n", archivo);
     printf("Palabras reservadas: %d\n", c_res);
     printf("Numeros: %d\n", c_num);
     printf("Identificadores: %d\n", c_id);
