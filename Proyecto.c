@@ -61,15 +61,25 @@ int es_identificador(char *token) {
 
 /*
    ¿Qué entra?    -> char *token (Cadena extraída de la línea de código)
-   ¿Qué hace?     -> Comprueba si el token es un operador o delimitador de un solo carácter.
-   ¿Qué retorna?  -> int (1 si es operador/delimitador válido, 0 si no lo es)
+   ¿Qué hace?     -> Comprueba si el token es un operador simple/doble o delimitador reconocido.
+   ¿Qué retorna?  -> int (1 si es operador o delimitador válido, 0 si no lo es)
 */
 int es_operador(char *token) {
+    const char *operadores_dobles[] = {"==", "!=", "<=", ">=", "++", "--", "&&", "||"};
+    int total_dobles = 8;
+
+    for (int i = 0; i < total_dobles; i++) {
+        if (strcmp(token, operadores_dobles[i]) == 0) {
+            return 1;
+        }
+    }
+
     if (strlen(token) != 1) {
         return 0;
     }
-    const char simbolos[] = {'=', '+', '-', '*', '/', ';', '(', ')', '{', '}', '<', '>'};
-    int total = 12;
+
+    const char simbolos[] = {'=', '+', '-', '*', '/', ';', ',', ':', '(', ')', '{', '}', '[', ']', '<', '>'};
+    int total = 16;
 
     for (int i = 0; i < total; i++) {
         if (token[0] == simbolos[i]) {
