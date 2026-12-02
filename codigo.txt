@@ -1,0 +1,7 @@
+int contador = 0;
+float promedio = 9.5;
+while ( contador < 10 ) {
+    contador = contador + 1;
+    123abc
+}
+return 0;
