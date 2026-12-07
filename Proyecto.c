@@ -117,18 +117,37 @@ int es_caracter(char *token) {
 
 /*
    ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo), int num_linea (Número de línea actual),
-                     int *c_res, int *c_num, int *c_id, int *c_op, int *c_cad, int *c_chr, int *c_err (Contadores por categoría)
-   ¿Qué hace?     -> Ignora comentarios '//', extrae cadenas, caracteres y tokens separados, clasifica y cuenta.
+                     int *en_comentario_bloque (Bandera de estado para comentarios /* ... *\/),
+                     int *c_res, int *c_num, int *c_id, int *c_op, int *c_cad, int *c_chr, int *c_com, int *c_err
+   ¿Qué hace?     -> Ignora comentarios '//' y '/* ... *\/', extrae cadenas, caracteres y tokens, clasifica y cuenta.
    ¿Qué retorna?  -> void (No retorna ningún valor)
 */
-void separar_tokens(char *linea, int num_linea, int *c_res, int *c_num, int *c_id, int *c_op, int *c_cad, int *c_chr, int *c_err) {
-    char *comentario = strstr(linea, "//");
-    if (comentario != NULL) {
-        *comentario = '\0';
-    }
-
+void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
+                    int *c_res, int *c_num, int *c_id, int *c_op, int *c_cad, int *c_chr, int *c_com, int *c_err) {
     int i = 0;
     while (linea[i] != '\0') {
+        if (*en_comentario_bloque) {
+            if (linea[i] == '*' && linea[i + 1] == '/') {
+                *en_comentario_bloque = 0;
+                (*c_com)++;
+                i += 2;
+                continue;
+            }
+            i++;
+            continue;
+        }
+
+        if (linea[i] == '/' && linea[i + 1] == '/') {
+            (*c_com)++;
+            break;
+        }
+
+        if (linea[i] == '/' && linea[i + 1] == '*') {
+            *en_comentario_bloque = 1;
+            i += 2;
+            continue;
+        }
+
         while (linea[i] == ' ' || linea[i] == '\t' || linea[i] == '\n' || linea[i] == '\r') {
             i++;
         }
@@ -178,9 +197,14 @@ void separar_tokens(char *linea, int num_linea, int *c_res, int *c_num, int *c_i
         } else {
             while (linea[i] != '\0' && linea[i] != ' ' && linea[i] != '\t' &&
                    linea[i] != '\n' && linea[i] != '\r' && linea[i] != '"' && linea[i] != '\'') {
+                if (linea[i] == '/' && (linea[i + 1] == '/' || linea[i + 1] == '*')) {
+                    break;
+                }
                 token[idx++] = linea[i++];
             }
             token[idx] = '\0';
+
+            if (strlen(token) == 0) continue;
 
             if (es_reservada(token)) {
                 printf("[Linea %d] Palabra reservada: %s\n", num_linea, token);
@@ -212,7 +236,8 @@ int main(int argc, char *argv[]) {
     FILE *f = fopen(archivo, "r");
     char buffer[256];
     int num_linea = 0;
-    int c_res = 0, c_num = 0, c_id = 0, c_op = 0, c_cad = 0, c_chr = 0, c_err = 0;
+    int en_comentario_bloque = 0;
+    int c_res = 0, c_num = 0, c_id = 0, c_op = 0, c_cad = 0, c_chr = 0, c_com = 0, c_err = 0;
 
     if (!f) {
         printf("Error al abrir %s\n", archivo);
@@ -221,7 +246,13 @@ int main(int argc, char *argv[]) {
 
     while (fgets(buffer, sizeof(buffer), f)) {
         num_linea++;
-        separar_tokens(buffer, num_linea, &c_res, &c_num, &c_id, &c_op, &c_cad, &c_chr, &c_err);
+        separar_tokens(buffer, num_linea, &en_comentario_bloque,
+                       &c_res, &c_num, &c_id, &c_op, &c_cad, &c_chr, &c_com, &c_err);
+    }
+
+    if (en_comentario_bloque) {
+        printf("[Linea %d] Error lexico / comentario multilinea sin cerrar\n", num_linea);
+        c_err++;
     }
 
     fclose(f);
@@ -233,6 +264,7 @@ int main(int argc, char *argv[]) {
     printf("Operadores/Delimitadores: %d\n", c_op);
     printf("Cadenas: %d\n", c_cad);
     printf("Caracteres: %d\n", c_chr);
+    printf("Comentarios: %d\n", c_com);
     printf("Errores lexicos: %d\n", c_err);
 
     return 0;
