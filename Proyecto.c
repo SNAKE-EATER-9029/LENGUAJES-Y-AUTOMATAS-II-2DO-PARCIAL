@@ -21,10 +21,23 @@ int es_reservada(char *token) {
 
 /*
    ¿Qué entra?    -> char *token (Cadena extraída de la línea de código)
-   ¿Qué hace?     -> Verifica si todos los caracteres del token son dígitos numéricos (o un punto decimal).
+   ¿Qué hace?     -> Verifica si el token es un número entero, decimal o hexadecimal válido (0x... / 0X...).
    ¿Qué retorna?  -> int (1 si es un número válido, 0 si no lo es)
 */
 int es_numero(char *token) {
+    if (strlen(token) > 2 && token[0] == '0' && (token[1] == 'x' || token[1] == 'X')) {
+        for (int i = 2; token[i] != '\0'; i++) {
+            char c = token[i];
+            int es_hex = (c >= '0' && c <= '9') ||
+                         (c >= 'a' && c <= 'f') ||
+                         (c >= 'A' && c <= 'F');
+            if (!es_hex) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+
     int puntos = 0;
     int digitos = 0;
     for (int i = 0; token[i] != '\0'; i++) {
