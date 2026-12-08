@@ -270,7 +270,10 @@ int main(int argc, char *argv[]) {
 
     fclose(f);
 
+    int total_tokens = c_res + c_num + c_id + c_op + c_cad + c_chr;
+
     printf("\n--- Resumen del analisis lexico (%s) ---\n", archivo);
+    printf("Lineas procesadas: %d\n", num_linea);
     printf("Palabras reservadas: %d\n", c_res);
     printf("Numeros: %d\n", c_num);
     printf("Identificadores: %d\n", c_id);
@@ -278,6 +281,7 @@ int main(int argc, char *argv[]) {
     printf("Cadenas: %d\n", c_cad);
     printf("Caracteres: %d\n", c_chr);
     printf("Comentarios: %d\n", c_com);
+    printf("Total de tokens validos: %d\n", total_tokens);
     printf("Errores lexicos: %d\n", c_err);
 
     return 0;
