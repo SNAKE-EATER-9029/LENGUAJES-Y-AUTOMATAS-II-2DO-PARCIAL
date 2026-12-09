@@ -120,13 +120,22 @@ int es_cadena(char *token) {
 
 /*
    ¿Qué entra?    -> char *token (Cadena extraída de la línea de código)
-   ¿Qué hace?     -> Verifica si el token representa un carácter literal válido entre comillas simples ('a').
+   ¿Qué hace?     -> Verifica si el token es un carácter literal simple ('a') o secuencia de escape válida ('\n', '\t', etc.).
    ¿Qué retorna?  -> int (1 si es carácter literal válido, 0 si no lo es)
 */
 int es_caracter(char *token) {
     size_t len = strlen(token);
-    if (len == 3 && token[0] == '\'' && token[2] == '\'' && token[1] != '\'') {
+    if (len == 3 && token[0] == '\'' && token[2] == '\'' && token[1] != '\'' && token[1] != '\\') {
         return 1;
+    }
+    if (len == 4 && token[0] == '\'' && token[1] == '\\' && token[3] == '\'') {
+        char esc = token[2];
+        const char escapes[] = {'n', 't', 'r', '\\', '\'', '"', '0'};
+        for (int i = 0; i < 7; i++) {
+            if (esc == escapes[i]) {
+                return 1;
+            }
+        }
     }
     return 0;
 }
@@ -175,6 +184,11 @@ void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
         if (linea[i] == '"') {
             token[idx++] = linea[i++];
             while (linea[i] != '\0' && linea[i] != '\n' && linea[i] != '\r') {
+                if (linea[i] == '\\' && linea[i + 1] != '\0' && linea[i + 1] != '\n' && linea[i + 1] != '\r') {
+                    token[idx++] = linea[i++];
+                    token[idx++] = linea[i++];
+                    continue;
+                }
                 token[idx++] = linea[i];
                 if (linea[i] == '"') {
                     i++;
@@ -194,6 +208,11 @@ void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
         } else if (linea[i] == '\'') {
             token[idx++] = linea[i++];
             while (linea[i] != '\0' && linea[i] != '\n' && linea[i] != '\r') {
+                if (linea[i] == '\\' && linea[i + 1] != '\0' && linea[i + 1] != '\n' && linea[i + 1] != '\r') {
+                    token[idx++] = linea[i++];
+                    token[idx++] = linea[i++];
+                    continue;
+                }
                 token[idx++] = linea[i];
                 if (linea[i] == '\'') {
                     i++;
