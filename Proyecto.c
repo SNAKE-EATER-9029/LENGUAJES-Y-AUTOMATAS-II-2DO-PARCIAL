@@ -8,9 +8,12 @@
    ¿Qué retorna?  -> int (1 si es palabra reservada, 0 si no lo es)
 */
 int es_reservada(char *token) {
-    const char *reservadas[] = {"int", "float", "char", "void", "if", "else", "while", "for", "return"};
-    int total = 9;
-    
+    const char *reservadas[] = {
+        "int", "float", "char", "void", "if", "else", "while", "for",
+        "return", "do", "switch", "case", "break", "continue", "struct", "const"
+    };
+    int total = 16;
+
     for (int i = 0; i < total; i++) {
         if (strcmp(token, reservadas[i]) == 0) {
             return 1;
