@@ -24,7 +24,7 @@ int es_reservada(char *token) {
 
 /*
    ¿Qué entra?    -> char *token (Cadena extraída de la línea de código)
-   ¿Qué hace?     -> Verifica si el token es un número entero, decimal o hexadecimal válido (0x... / 0X...).
+   ¿Qué hace?     -> Verifica si el token es un número entero, decimal, hexadecimal (0x/0X) o en notación científica.
    ¿Qué retorna?  -> int (1 si es un número válido, 0 si no lo es)
 */
 int es_numero(char *token) {
@@ -42,18 +42,52 @@ int es_numero(char *token) {
     }
 
     int puntos = 0;
-    int digitos = 0;
-    for (int i = 0; token[i] != '\0'; i++) {
-        if (token[i] == '.') {
-            puntos++;
-            if (puntos > 1) return 0;
-        } else if (token[i] >= '0' && token[i] <= '9') {
-            digitos++;
-        } else {
-            return 0;
+    int exponentes = 0;
+    int digitos_base = 0;
+    int digitos_exp = 0;
+    int i = 0;
+
+    while (token[i] != '\0') {
+        char c = token[i];
+        if (c == 'e' || c == 'E') {
+            if (exponentes > 0 || digitos_base == 0) {
+                return 0;
+            }
+            exponentes++;
+            i++;
+            if (token[i] == '+' || token[i] == '-') {
+                i++;
+            }
+            if (token[i] == '\0') {
+                return 0;
+            }
+            continue;
         }
+
+        if (exponentes == 0) {
+            if (c == '.') {
+                puntos++;
+                if (puntos > 1) return 0;
+            } else if (c >= '0' && c <= '9') {
+                digitos_base++;
+            } else {
+                return 0;
+            }
+        } else {
+            if (c >= '0' && c <= '9') {
+                digitos_exp++;
+            } else {
+                return 0;
+            }
+        }
+        i++;
     }
-    return digitos > 0;
+
+    if (exponentes > 0 && digitos_exp == 0) {
+        return 0;
+    }
+
+    return digitos_base > 0;
 }
 
 /*
