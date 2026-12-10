@@ -3,6 +3,21 @@
 #include <string.h>
 
 /*
+   ¿Qué entra?    -> const char *linea (Cadena de texto correspondiente a una línea del archivo)
+   ¿Qué hace?     -> Revisa si la línea está vacía o contiene únicamente espacios, tabuladores o saltos de línea.
+   ¿Qué retorna?  -> int (1 si la línea está vacía, 0 si tiene algún otro carácter)
+*/
+int es_linea_vacia(const char *linea) {
+    for (int i = 0; linea[i] != '\0'; i++) {
+        char c = linea[i];
+        if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/*
    ¿Qué entra?    -> char *token (Palabra extraída de la línea de código)
    ¿Qué hace?     -> Compara el token contra un arreglo de palabras reservadas del lenguaje C.
    ¿Qué retorna?  -> int (1 si es palabra reservada, 0 si no lo es)
@@ -305,6 +320,7 @@ int main(int argc, char *argv[]) {
     FILE *f = fopen(archivo, "r");
     char buffer[256];
     int num_linea = 0;
+    int lineas_vacias = 0;
     int en_comentario_bloque = 0;
     int c_res = 0, c_num = 0, c_id = 0, c_op = 0, c_cad = 0, c_chr = 0, c_com = 0, c_err = 0;
 
@@ -315,6 +331,10 @@ int main(int argc, char *argv[]) {
 
     while (fgets(buffer, sizeof(buffer), f)) {
         num_linea++;
+        if (es_linea_vacia(buffer)) {
+            lineas_vacias++;
+            continue;
+        }
         separar_tokens(buffer, num_linea, &en_comentario_bloque,
                        &c_res, &c_num, &c_id, &c_op, &c_cad, &c_chr, &c_com, &c_err);
     }
@@ -330,6 +350,7 @@ int main(int argc, char *argv[]) {
 
     printf("\n--- Resumen del analisis lexico (%s) ---\n", archivo);
     printf("Lineas procesadas: %d\n", num_linea);
+    printf("Lineas vacias: %d\n", lineas_vacias);
     printf("Palabras reservadas: %d\n", c_res);
     printf("Numeros: %d\n", c_num);
     printf("Identificadores: %d\n", c_id);
