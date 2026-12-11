@@ -1,7 +1,21 @@
-int contador = 0;
-float promedio = 9.5;
-while ( contador < 10 ) {
-    contador = contador + 1;
-    123abc
+/*
+   Archivo de prueba para el analizador lexico en C
+   Incluye literales, comentarios y estructuras comunes
+*/
+
+int main ( ) {
+    int entero = 42 ;
+    float decimal = 3.14 ;
+    int hex = 0xFF ;
+    float cientifico = 2.5e-3 ;
+    char letra = 'a' ;
+    char salto = '\n' ;
+    char mensaje = "Hola mundo" ;
+
+    // Comentario de una sola linea
+    if ( entero >= 10 && hex != 0 ) {
+        return 0 ;
+    }
+
+    return 1 ;
 }
-return 0;
