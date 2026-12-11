@@ -18,6 +18,22 @@ int es_linea_vacia(const char *linea) {
 }
 
 /*
+   ¿Qué entra?    -> char c (Carácter individual de la línea de código)
+   ¿Qué hace?     -> Identifica si el carácter es un delimitador que debe separarse como token propio.
+   ¿Qué retorna?  -> int (1 si es delimitador separable, 0 si no lo es)
+*/
+int es_delimitador_aislado(char c) {
+    const char delims[] = {';', ',', ':', '(', ')', '{', '}', '[', ']'};
+    int total = 9;
+    for (int i = 0; i < total; i++) {
+        if (c == delims[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/*
    ¿Qué entra?    -> char *token (Palabra extraída de la línea de código)
    ¿Qué hace?     -> Compara el token contra un arreglo de palabras reservadas del lenguaje C.
    ¿Qué retorna?  -> int (1 si es palabra reservada, 0 si no lo es)
@@ -193,7 +209,7 @@ int es_caracter(char *token) {
    ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo), int num_linea (Número de línea actual),
                      int *en_comentario_bloque (Bandera de estado para comentarios /* ... *\/),
                      int *c_res, int *c_num, int *c_id, int *c_op, int *c_cad, int *c_chr, int *c_com, int *c_err
-   ¿Qué hace?     -> Ignora comentarios '//' y '/* ... *\/', extrae cadenas, caracteres y tokens, clasifica y cuenta.
+   ¿Qué hace?     -> Ignora comentarios '//' y '/* ... *\/', extrae cadenas, caracteres, delimitadores y tokens, clasifica y cuenta.
    ¿Qué retorna?  -> void (No retorna ningún valor)
 */
 void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
@@ -230,7 +246,12 @@ void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
         char token[256];
         int idx = 0;
 
-        if (linea[i] == '"') {
+        if (es_delimitador_aislado(linea[i])) {
+            token[idx++] = linea[i++];
+            token[idx] = '\0';
+            printf("[Linea %d] Operador/Delimitador: %s\n", num_linea, token);
+            (*c_op)++;
+        } else if (linea[i] == '"') {
             token[idx++] = linea[i++];
             while (linea[i] != '\0' && linea[i] != '\n' && linea[i] != '\r') {
                 if (linea[i] == '\\' && linea[i + 1] != '\0' && linea[i + 1] != '\n' && linea[i + 1] != '\r') {
@@ -280,7 +301,8 @@ void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
             }
         } else {
             while (linea[i] != '\0' && linea[i] != ' ' && linea[i] != '\t' &&
-                   linea[i] != '\n' && linea[i] != '\r' && linea[i] != '"' && linea[i] != '\'') {
+                   linea[i] != '\n' && linea[i] != '\r' && linea[i] != '"' && linea[i] != '\'' &&
+                   !es_delimitador_aislado(linea[i])) {
                 if (linea[i] == '/' && (linea[i + 1] == '/' || linea[i + 1] == '*')) {
                     break;
                 }
