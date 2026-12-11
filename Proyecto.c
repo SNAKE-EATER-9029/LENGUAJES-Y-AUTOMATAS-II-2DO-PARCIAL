@@ -34,6 +34,40 @@ int es_delimitador_aislado(char c) {
 }
 
 /*
+   ¿Qué entra?    -> char c (Carácter individual de la línea de código)
+   ¿Qué hace?     -> Indica si el carácter puede iniciar o formar parte de un operador simple o doble.
+   ¿Qué retorna?  -> int (1 si es carácter de operador, 0 si no lo es)
+*/
+int es_caracter_operador(char c) {
+    const char ops[] = {'=', '+', '-', '*', '/', '<', '>', '!', '&', '|'};
+    int total = 10;
+    for (int i = 0; i < total; i++) {
+        if (c == ops[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/*
+   ¿Qué entra?    -> char a, char b (Dos caracteres consecutivos de la línea de código)
+   ¿Qué hace?     -> Verifica si ambos caracteres forman un operador compuesto de dos símbolos válido.
+   ¿Qué retorna?  -> int (1 si forman operador doble válido, 0 si no lo es)
+*/
+int es_operador_doble_par(char a, char b) {
+    const char *operadores_dobles[] = {"==", "!=", "<=", ">=", "++", "--", "&&", "||"};
+    int total = 8;
+    char par[3] = {a, b, '\0'};
+
+    for (int i = 0; i < total; i++) {
+        if (strcmp(par, operadores_dobles[i]) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/*
    ¿Qué entra?    -> char *token (Palabra extraída de la línea de código)
    ¿Qué hace?     -> Compara el token contra un arreglo de palabras reservadas del lenguaje C.
    ¿Qué retorna?  -> int (1 si es palabra reservada, 0 si no lo es)
@@ -209,7 +243,7 @@ int es_caracter(char *token) {
    ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo), int num_linea (Número de línea actual),
                      int *en_comentario_bloque (Bandera de estado para comentarios /* ... *\/),
                      int *c_res, int *c_num, int *c_id, int *c_op, int *c_cad, int *c_chr, int *c_com, int *c_err
-   ¿Qué hace?     -> Ignora comentarios '//' y '/* ... *\/', extrae cadenas, caracteres, delimitadores y tokens, clasifica y cuenta.
+   ¿Qué hace?     -> Ignora comentarios '//' y '/* ... *\/', extrae cadenas, caracteres, delimitadores, operadores y tokens.
    ¿Qué retorna?  -> void (No retorna ningún valor)
 */
 void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
@@ -251,6 +285,24 @@ void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
             token[idx] = '\0';
             printf("[Linea %d] Operador/Delimitador: %s\n", num_linea, token);
             (*c_op)++;
+        } else if (es_caracter_operador(linea[i])) {
+            if (linea[i + 1] != '\0' && es_operador_doble_par(linea[i], linea[i + 1])) {
+                token[idx++] = linea[i++];
+                token[idx++] = linea[i++];
+                token[idx] = '\0';
+                printf("[Linea %d] Operador/Delimitador: %s\n", num_linea, token);
+                (*c_op)++;
+            } else {
+                token[idx++] = linea[i++];
+                token[idx] = '\0';
+                if (es_operador(token)) {
+                    printf("[Linea %d] Operador/Delimitador: %s\n", num_linea, token);
+                    (*c_op)++;
+                } else {
+                    printf("[Linea %d] Error lexico / token no reconocido: %s\n", num_linea, token);
+                    (*c_err)++;
+                }
+            }
         } else if (linea[i] == '"') {
             token[idx++] = linea[i++];
             while (linea[i] != '\0' && linea[i] != '\n' && linea[i] != '\r') {
@@ -302,7 +354,7 @@ void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
         } else {
             while (linea[i] != '\0' && linea[i] != ' ' && linea[i] != '\t' &&
                    linea[i] != '\n' && linea[i] != '\r' && linea[i] != '"' && linea[i] != '\'' &&
-                   !es_delimitador_aislado(linea[i])) {
+                   !es_delimitador_aislado(linea[i]) && !es_caracter_operador(linea[i])) {
                 if (linea[i] == '/' && (linea[i + 1] == '/' || linea[i + 1] == '*')) {
                     break;
                 }
