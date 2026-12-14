@@ -243,7 +243,7 @@ int es_caracter(char *token) {
    ¿Qué entra?    -> char *linea (Cadena de texto con una línea del archivo), int num_linea (Número de línea actual),
                      int *en_comentario_bloque (Bandera de estado para comentarios /* ... *\/),
                      int *c_res, int *c_num, int *c_id, int *c_op, int *c_cad, int *c_chr, int *c_com, int *c_err
-   ¿Qué hace?     -> Ignora comentarios '//' y '/* ... *\/', extrae cadenas, caracteres, delimitadores, operadores y tokens.
+   ¿Qué hace?     -> Ignora comentarios '//' y '/* ... *\/', atiende directivas '#', extrae literales, operadores y tokens.
    ¿Qué retorna?  -> void (No retorna ningún valor)
 */
 void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
@@ -276,6 +276,14 @@ void separar_tokens(char *linea, int num_linea, int *en_comentario_bloque,
             i++;
         }
         if (linea[i] == '\0') break;
+
+        if (linea[i] == '#') {
+            printf("[Linea %d] Directiva de preprocesador: %s", num_linea, &linea[i]);
+            if (linea[i + 1] != '\0' && linea[strlen(linea) - 1] != '\n') {
+                printf("\n");
+            }
+            break;
+        }
 
         char token[256];
         int idx = 0;
